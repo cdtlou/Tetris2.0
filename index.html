@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Tetris Web — Jouable PC & Mobile</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Écran de chargement -->
+  <div id="loading" class="screen">
+    <div class="loader">Chargement…</div>
+    <div id="loading-details" class="loading-details">Status: <span id="loading-status">Initialisation</span></div>
+    <div class="loading-hint">Si le chargement reste bloqué, <button id="btn-skip-loading" class="btn-link">Passer au lobby</button></div>
+  </div>
+
+  <!-- Lobby (menu principal) -->
+  <div id="lobby" class="screen hidden lobby-animate">
+    <div class="lobby-top">
+      <div class="lobby-left">
+        <div class="lobby-score">Score: <strong id="lobby-score">0</strong></div>
+        <div class="lobby-level">Niveau: <strong id="lobby-level">1</strong> <span class="lobby-xp">XP: <strong id="lobby-xp">0</strong></span></div>
+      </div>
+      <div class="lobby-right">
+        <button id="btn-credits" class="lobby-coins" type="button" aria-label="Crédits"><span class="coin-logo" aria-hidden="true"></span> <strong id="coin-count">0</strong></button>
+        <div class="menu lobby-menu">
+          <button id="btn-settings" type="button" class="menu-btn icon-btn" data-delay="1" aria-label="Paramètres" title="Paramètres">
+            <svg class="btn-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 15.5A3.5 3.5 0 1 0 12 8.5a3.5 3.5 0 0 0 0 7zM19.4 13a7.9 7.9 0 0 0 .1-1 7.9 7.9 0 0 0-.1-1l2.1-1.6a.5.5 0 0 0 .1-.7l-2-3.4a.5.5 0 0 0-.6-.2l-2.5 1a8.2 8.2 0 0 0-1.7-1l-.4-2.7A.5.5 0 0 0 13 1h-4a.5.5 0 0 0-.5.4l-.4 2.7a8.2 8.2 0 0 0-1.7 1l-2.5-1a.5.5 0 0 0-.6.2l-2 3.4a.5.5 0 0 0 .1.7L4.5 11a7.9 7.9 0 0 0 0 2l-2.1 1.6a.5.5 0 0 0-.1.7l2 3.4a.5.5 0 0 0 .6.2l2.5-1a8.2 8.2 0 0 0 1.7 1l.4 2.7A.5.5 0 0 0 9 23h4a.5.5 0 0 0 .5-.4l.4-2.7a8.2 8.2 0 0 0 1.7-1l2.5 1a.5.5 0 0 0 .6-.2l2-3.4a.5.5 0 0 0-.1-.7L19.4 13z" fill="#fff"/></svg>
+            <span class="sr-only">Paramètres</span>
+          </button>
+
+          <button id="btn-shop" type="button" class="menu-btn icon-btn" data-delay="2" aria-label="Boutique" title="Boutique">
+            <svg class="btn-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 6h18v2H3zm1 3h16l-1.2 9.4c-.1.8-.8 1.6-1.6 1.6H6.8c-.8 0-1.5-.8-1.6-1.6L4 9z" fill="#fff"/></svg>
+            <span class="sr-only">Boutique</span>
+          </button>
+
+          <button id="btn-locker" type="button" class="menu-btn icon-btn" data-delay="3" aria-label="Casier" title="Casier">
+            <svg class="btn-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2a4 4 0 0 0-4 4v2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-2V6a4 4 0 0 0-4-4zm-2 6V6a2 2 0 1 1 4 0v2H10z" fill="#fff"/></svg>
+            <span class="sr-only">Casier</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <header class="lobby-hero">
+      <h1>TETRIS</h1>
+      <p class="subtitle">Mode Battle — Jouable PC & Mobile</p>
+      <div class="hero-bars" aria-hidden="true"></div>
+    </header>
+
+
+    <!-- Fixed Play button bottom-left (part of the lobby) -->
+    <button id="btn-play" type="button" class="menu-btn play-primary" data-delay="0" aria-label="Jouer">
+      <svg class="btn-icon" width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 5v14l11-7L8 5z" fill="#fff"/></svg>
+      <span class="btn-text">Jouer</span>
+    </button>
+  </div>
+
+  <!-- Paramètres -->
+  <div id="settings" class="screen hidden">
+    <h2>Paramètres</h2>
+    <label style="display:flex; gap:12px; align-items:center">Activer musique: <input type="checkbox" id="music-enabled" checked></label>
+    <label>Musique: <input type="range" id="music-volume" min="0" max="1" step="0.01"></label>
+    <label>Effets: <input type="range" id="fx-volume" min="0" max="1" step="0.01"></label>
+    <label>Langue: 
+      <select id="language">
+        <option value="fr">Français</option>
+        <option value="en">English</option>
+      </select>
+    </label>
+    <label>Thème: 
+      <select id="theme">
+        <option value="default">Classique</option>
+        <option value="dark">Sombre</option>
+        <option value="fortnite">Style Battle</option>
+      </select>
+    </label> 
+
+    <!-- Keybindings -->
+    <section class="controls">
+      <h3>Touches</h3>
+      <p>Personnalise les touches (cliquez sur <strong>Modifier</strong> puis appuyez sur une touche).</p>
+      <table class="keybinds" aria-label="Touches de jeu">
+        <tbody id="control-list"></tbody>
+      </table>
+      <div class="menu" style="margin-top:10px; gap:8px;">
+        <button id="btn-reset-controls">Réinitialiser (par défaut)</button>
+      </div>
+    </section>
+
+    <!-- Paramètres simplifiés pour comportement classique Tetris -->
+    <p>Les paramètres sont réduits pour correspondre au comportement classique : chute par niveau, rotation, chute rapide (soft drop) et coup instantané (hard drop).</p>
+    <div class="menu">
+      <button id="btn-save-settings">Sauvegarder</button>
+      <button id="btn-reset-visuals">Réinitialiser l'apparence</button>
+      <button id="btn-back-lobby">Retour</button>
+    </div>
+  </div>
+
+  <!-- Boutique -->
+  <div id="shop" class="screen hidden shop-screen">
+    <header class="shop-header">
+      <h2>Boutique</h2>
+      <div class="shop-tabs" style="margin-top:8px; display:flex; gap:8px;">
+        <button id="shop-tab-skins" class="tab-btn active" type="button">Skins</button>
+        <button id="shop-tab-music" class="tab-btn" type="button">Musique</button>
+      </div>
+      <p class="shop-sub">Personnalise ta couleur — les skins sont purement cosmétiques. Achète et équipe depuis le Casier.</p>
+      <div id="shop-status" class="shop-status" aria-live="polite" style="margin-top:8px;color:#ffd54f"></div>
+    </header>
+
+    <main class="shop-main">
+      <div id="shop-items" aria-live="polite"></div>
+      <aside class="shop-side">
+        <div class="wallet">
+          <!-- compact coin + count (icon created with CSS) -->
+          <div id="wallet-compact" class="wallet-compact" aria-label="Pièces"><span class="coin-logo" aria-hidden="true"></span><span id="wallet-count-num">0</span></div>
+        </div>
+        <div class="shop-actions">
+          <button id="btn-back-lobby-2" class="btn-secondary">Retour</button>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Purchase modal -->
+    <div id="purchase-modal" class="modal hidden" role="dialog" aria-modal="true" aria-hidden="true">
+      <div class="modal-panel">
+        <div class="modal-preview" id="pm-preview"></div>
+        <h3 id="pm-title">Titre</h3>
+        <p id="pm-desc" class="small">Description de l'objet</p>
+        <div id="pm-price" class="price">0 pièces</div>
+        <div class="menu" style="margin-top:12px">
+          <div id="paypal-buttons-container"></div>
+          <div id="pm-status" class="pm-status" aria-live="polite" style="margin-top:8px; color:#ffd54f; text-align:center"></div>
+          <button id="pm-buy" class="buy-confirm hidden">Acheter</button>
+          <button id="pm-cancel" class="btn-secondary">Annuler</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PayPal SDK (replace YOUR_PAYPAL_CLIENT_ID) -->
+  <script id="paypal-sdk" src="https://www.paypal.com/sdk/js?client-id=YOUR_PAYPAL_CLIENT_ID&currency=EUR" async defer></script>
+
+  <!-- Crédits -->
+  <div id="credits" class="screen hidden">
+    <h2>Crédits</h2>
+
+    <section id="daily" class="daily">
+      <h3>Cadeau quotidien</h3>
+      <div id="daily-info">Non réclamé aujourd'hui — <strong>+50 pièces</strong></div>
+      <div id="daily-controls">
+        <button id="btn-claim-daily">Réclamer (+50 pièces)</button>
+        <div id="daily-countdown" class="countdown">00:00:00</div>
+      </div>
+    </section>
+
+    <div class="menu">
+      <button id="btn-back-lobby-3">Retour</button>
+    </div>
+  </div>
+
+  <!-- Casier (locker) -->
+  <div id="locker" class="screen hidden">
+    <h2>Casier</h2>
+    <div class="locker-tabs" style="margin-top:8px; display:flex; gap:8px;">
+      <button id="locker-tab-skins" class="tab-btn active" type="button">Skins</button>
+      <button id="locker-tab-music" class="tab-btn" type="button">Musique</button>
+    </div>
+    <p>Voici les objets que tu as débloqués — clique sur <strong>Appliquer</strong> pour équiper.</p>
+    <div id="locker-items"></div>
+    <div class="menu" style="margin-top:12px">
+      <button id="btn-back-lobby-4">Retour</button>
+    </div>
+  </div>
+
+  <!-- Écran de jeu -->
+  <div id="game-screen" class="screen hidden">
+    <div id="hud">
+      <div>Score: <span id="score">0</span></div>
+      <div>XP: <span id="xp">0</span></div>
+      <div>Niveau: <span id="level">1</span></div>
+      <div>Lignes: <span id="lines">0</span></div>
+      <div class="skin-hud">Skin: <span id="skin-preview" class="skin-preview" title="Skin actif"></span></div>
+      <div id="music-hud" class="music-hud" aria-live="polite" style="display:none">🎵 <span id="music-hud-label">Musique</span></div>
+      <button id="btn-exit">Quitter</button>
+    </div>
+    <canvas id="game-canvas" width="300" height="600"></canvas>
+
+    <!-- Contrôles tactiles -->
+    <div id="touch-controls" class="touch-controls hidden">
+      <button class="touch-btn" id="touch-left">◀</button>
+      <button class="touch-btn" id="touch-rotate">⤴</button>
+      <button class="touch-btn" id="touch-right">▶</button>
+      <button class="touch-btn" id="touch-down">▼</button>
+      <button class="touch-btn" id="touch-drop">⤓</button>
+    </div>
+
+    <!-- Écran de fin de partie -->
+    <div id="game-over" class="game-over hidden" role="dialog" aria-hidden="true">
+      <div class="game-over-panel">
+        <h2>PERDU</h2>
+        <p>Score : <span id="go-score">0</span></p>
+        <div class="menu">
+          <button id="btn-retry">Rejouer</button>
+          <button id="btn-quit">Quitter</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <audio id="bg-audio" preload="metadata"></audio>
+  <script src="main.js"></script>
+</body>
+</html>

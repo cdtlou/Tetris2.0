@@ -1,0 +1,353 @@
+* { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
+html,body{height:100%; margin:0; padding:0; background:#111; color:#eee}
+.screen{display:flex; flex-direction:column; align-items:center; justify-content:center; height:100vh; padding:20px}
+.hidden{display:none}
+.loader{font-size:1.2rem; padding:20px; background:#222; border-radius:8px}
+.loading-hint{ margin-top:10px; font-size:0.95rem; color:rgba(255,255,255,0.85) }
+.btn-link{ background:transparent; border:none; color:#ffd54f; text-decoration:underline; cursor:pointer; padding:4px 6px; border-radius:4px }
+.loading-details{ margin-top:8px; font-size:0.95rem; color:rgba(255,255,255,0.8) }
+.loading-details strong{ color:#ffd54f }
+.menu{margin-top:16px; display:flex; gap:10px; flex-wrap:wrap}
+button{padding:10px 16px; font-size:1rem; border:none; border-radius:6px; cursor:pointer}
+button:active{transform:translateY(1px)}
+#lobby h1{font-size:3rem; margin:0}
+#game-screen{position:relative; gap:10px}
+#game-canvas{background:#0b0b0b; border:6px solid #222; display:block; margin:auto}
+#hud{position:absolute; left:10px; top:10px; color:#fff; background:rgba(0,0,0,0.4); padding:8px; border-radius:6px}
+.touch-controls{position:absolute; right:10px; bottom:10px; display:flex; gap:6px}
+.touch-btn{padding:12px; font-size:1.2rem; border-radius:8px; background:#333; color:#fff}
+.shop-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:12px; width:100%; max-width:1100px; align-items:start}
+/* modern card */
+.shop-card{ background:linear-gradient(180deg,#0f1a28,#0b1220); border-radius:12px; padding:10px; box-shadow:0 8px 22px rgba(0,0,0,0.6); color:#eef; transition: transform .14s ease, box-shadow .14s ease, border-color .14s ease; border:1px solid rgba(255,255,255,0.03); display:flex; flex-direction:column; gap:6px; min-height:220px }
+.shop-card:hover{ transform:translateY(-6px) scale(1.01); box-shadow:0 18px 44px rgba(0,0,0,0.66); }
+/* make the preview area square and compact */
+.shop-card .preview{ aspect-ratio: 1/1; width:86%; border-radius:8px; margin:8px auto 6px; background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.12)); display:flex; align-items:center; justify-content:center; font-weight:900; color:rgba(255,255,255,0.85); box-shadow: inset 0 -6px 18px rgba(0,0,0,0.14) }
+/* Music preview inside a shop card */
+.shop-card .music-preview{ display:flex; align-items:center; gap:10px; justify-content:center; padding:6px 8px }
+.shop-card .music-play-btn{ background:linear-gradient(180deg,#ffd54f,#ffb020); color:#111; border-radius:6px; padding:8px 10px; font-weight:800; border:none }
+.shop-card .music-short{ font-weight:800; color:#fff; opacity:0.95 }
+
+/* small hidden bg audio element (controls not shown) */
+#audio-player, #bg-audio{ display:none }.shop-card .title{ font-size:1.02rem; font-weight:800; margin-top:4px }
+.shop-card .meta{ opacity:0.9; font-size:0.92rem }
+.shop-card .price{ font-weight:900; color:#ffd54f; font-size:1rem; }
+.shop-card .card-actions{ margin-top:auto; display:flex; gap:8px }
+.shop-card .buy-btn{ flex:1; padding:10px 12px; background:linear-gradient(180deg,#14aaf6,#096bb0); color:#fff; border-radius:8px; border:none; font-weight:800 }
+.shop-card .buy-btn[disabled]{ opacity:0.5; transform:none }
+.shop-card .unlock{ background:linear-gradient(180deg,#3a3a3a,#2a2a2a); color:#ddd; border-radius:8px; padding:10px 8px }
+
+/* shop layout */
+.shop-tabs{ display:flex; gap:8px; margin-top:8px }
+.tab-btn{ padding:6px 10px; background:linear-gradient(180deg,#1f2933,#151a20); border-radius:8px; border:1px solid rgba(255,255,255,0.03); color:#fff; font-weight:700; font-size:0.95rem }
+.tab-btn.active{ background:linear-gradient(180deg,#ffd54f,#ffb400); color:#111 }
+
+/* Small responsive behavior for tabs */
+@media (max-width:640px){ .tab-btn{ flex:1; font-size:0.98rem; padding:10px 12px; width:48% } .shop-grid{ grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:12px } }
+
+/* badge for active/equipped music */
+.badge-active{ position:absolute; right:10px; top:10px; background:linear-gradient(180deg,#ffd54f,#ffb400); color:#111; padding:4px 6px; border-radius:6px; font-weight:800; font-size:0.78rem }
+
+/* make shop header area more distinct so tabs are visible */
+.shop-header{ position:relative; padding:12px 12px 8px 12px; margin-bottom:8px; border-bottom:1px solid rgba(255,255,255,0.04); z-index:40 }
+.shop-tabs{ display:flex; gap:8px; margin-top:8px; background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.08)); padding:8px; border-radius:12px; box-shadow: 0 10px 28px rgba(0,0,0,0.45); z-index:60; position:sticky; top:12px }
+.tab-btn{ padding:8px 12px; background:linear-gradient(180deg,#1f2933,#151a20); border-radius:8px; border:1px solid rgba(255,255,255,0.06); color:#fff; font-weight:700; font-size:0.95rem; min-width:84px; text-align:center }
+.tab-btn.active{ background:linear-gradient(180deg,#ffd54f,#ffb400); color:#111 }
+.tab-btn:focus{ outline:2px solid rgba(255,213,79,0.28); }
+
+.locker-tabs{ display:flex; gap:8px; margin-top:8px }
+
+/* Center the shop grid and limit width so cards don't stick to the right */
+.shop-grid{ margin:10px auto; width:100%; max-width:920px; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:12px }
+.locker-grid{ margin:10px auto; width:100%; max-width:920px; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:12px }
+.locker-grid{ margin:10px auto; width:100%; max-width:920px; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:14px }
+
+/* Empty-state message for sections with no content */
+.shop-empty, .locker-empty{ text-align:center; padding:20px 12px; color:rgba(255,255,255,0.9); background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.04)); border-radius:10px; margin:12px auto; max-width:760px }
+
+/* compact visual tweaks: smaller fonts and tighter spacing for cards */
+.shop-card .title{ font-size:0.95rem; font-weight:800; margin-top:6px }
+.shop-card .meta{ font-size:0.85rem; opacity:0.9 }
+.shop-card .price{ font-weight:900; color:#ffd54f; font-size:0.95rem; }
+
+/* locker item compaction */
+.locker-item{ padding:10px }
+.locker-item .preview{ aspect-ratio:1/1; height:auto; width:86%; margin:6px auto; }
+
+/* Ensure tabs are visible above HUD on small screens */
+@media (max-width:720px){ .shop-header{ margin-top:48px } .locker-tabs{ margin-top:48px } }
+
+/* slight increase in prominence for shop section titles */
+.shop-section-title{ margin:8px 0 6px; font-size:1.02rem; color:#fff; font-weight:800 }
+
+
+.shop-main{ display:flex; gap:20px; width:100%; max-width:1200px; align-items:flex-start; justify-content:center }
+#shop-items{ flex:1; min-width:0; display:flex; flex-direction:column }
+.shop-side{ width:240px; min-width:200px; flex:0 0 240px } 
+/* ensure the grid content is centered within its column */
+.shop-grid{ justify-content:center }
+.shop-status{ font-weight:700; opacity:0.95; margin-top:6px }
+.shop-error{ color:#ff8a80; padding:12px; border-radius:8px; background:linear-gradient(180deg,#2b0b0b,#2a1212)}
+.wallet{ background:linear-gradient(180deg,#071224,#09101a); padding:10px; border-radius:10px; text-align:center; box-shadow:0 8px 26px rgba(0,0,0,0.6); }
+.wallet-compact{ display:inline-flex; align-items:center; gap:10px; font-weight:900; color:#ffd54f; font-size:1.15rem }
+.coin-logo{ width:28px; height:28px; border-radius:50%; background: radial-gradient(circle at 25% 25%, #fff 0%, #ffd54f 22%, #ffb400 68%); box-shadow:0 6px 14px rgba(0,0,0,0.45); display:inline-block; position:relative }
+.coin-logo::after{ content:'P'; position:absolute; left:50%; top:50%; transform:translate(-50%,-52%); font-weight:900; color:#0b0b0b; font-size:0.9rem }
+#wallet-count-num{ margin-left:4px; font-weight:900; font-size:1.35rem }
+
+
+/* flying coins & container */
+.coins-container{ position:fixed; inset:0; pointer-events:none; z-index:9999 }
+.flying-coin{ position:absolute; width:22px; height:22px; border-radius:50%; background: radial-gradient(circle at 25% 20%, #fff 0%, #ffd54f 20%, #ffb400 70%); box-shadow:0 8px 18px rgba(0,0,0,0.5); transform:translate(0,0) scale(1); transition: transform 700ms cubic-bezier(.2,.9,.2,1), opacity 700ms; opacity:1 }
+.flying-coin::after{ content:''; position:absolute; inset:4px; border-radius:50%; background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.05)); }
+
+/* subtle wallet pulse on purchase */
+.wallet.pulse-success{ animation: pulse 540ms cubic-bezier(.2,.9,.2,1); transform-origin:center; }
+
+/* small sparkle on wallet when coins change */
+.wallet.sparkle:before{ content:''; position:absolute; left:8px; top:-6px; width:6px; height:6px; background:linear-gradient(90deg,#fff,#ffd54f); border-radius:2px; box-shadow:0 6px 18px rgba(255,220,80,0.12); transform:rotate(20deg); opacity:0.95 }
+
+/* reuse pulse keyframes defined earlier */
+@keyframes pulse{ 0%{ transform:scale(1) } 40%{ transform:scale(1.06) } 100%{ transform:scale(1) } }
+.btn-secondary{ background:linear-gradient(180deg,#2b3a47,#222b33); color:#fff; padding:10px 12px; border-radius:8px; border:1px solid rgba(255,255,255,0.03) }
+
+/* purchase modal */
+.modal{ position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(3,6,12,0.6); z-index:120 }
+
+/* transient audio toast */
+.audio-toast{ position:fixed; left:50%; transform:translateX(-50%) translateY(-8px); top:18px; background:linear-gradient(180deg,#20232a,#0f1418); color:#ffd54f; padding:10px 14px; border-radius:10px; box-shadow:0 10px 30px rgba(0,0,0,0.6); opacity:0; pointer-events:none; transition:opacity 240ms ease, transform 260ms ease; z-index:140 }
+.audio-toast.visible{ opacity:1; transform:translateX(-50%) translateY(0); }
+.modal.hidden{ display:none }
+.modal-panel{ background:linear-gradient(180deg,#0c1722,#07101a); padding:20px; border-radius:12px; box-shadow:0 20px 60px rgba(0,0,0,0.7); width:360px; max-width:92%; text-align:center }
+.modal-preview{ height:84px; width:84px; margin:0 auto 8px; border-radius:10px; box-shadow:inset 0 -8px 24px rgba(0,0,0,0.18) }
+.buy-confirm{ background:linear-gradient(180deg,#20c997,#0e9f6a); color:#042; padding:10px 14px; font-weight:900; border-radius:8px }
+
+/* small motion: shimmer on preview */
+.shimmer{ background: linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.05), rgba(255,255,255,0.02)); background-size:200% 100%; animation: shimmer 1.6s linear infinite }
+@keyframes shimmer{ from{ background-position:0% 0% } to{ background-position:200% 0% } }
+
+/* subtle purchase success animation */
+.pulse-success{ animation: pulse 540ms cubic-bezier(.2,.9,.2,1) }
+@keyframes pulse{ 0%{ transform:scale(1) } 40%{ transform:scale(1.06) } 100%{ transform:scale(1) } }
+
+/* responsive tweaks */
+@media (max-width:900px){ .shop-main{ flex-direction:column } .shop-side{ width:100% } .shop-grid{ grid-template-columns:repeat(auto-fill,minmax(160px,1fr)) } }
+
+/* Responsive styles */
+@media (max-width:600px){
+  #game-canvas{width:220px; height:440px}
+  #lobby h1{font-size:2.2rem}
+}
+
+/* Theme: dark */
+.theme-dark html, .theme-dark body{ background:linear-gradient(180deg,#07080a 0%,#08121a 100%); color:#ddd }
+.theme-dark #game-canvas{ background:#05101a; box-shadow:0 6px 18px rgba(0,0,0,0.7)}
+.theme-dark .shop-item{ background:#0b0e12; border:1px solid rgba(255,255,255,0.03)}
+.theme-dark .loader{ background:#081018 }
+.theme-dark button{ background:#1f2a33; color:#fff; border:1px solid rgba(255,255,255,0.03) }
+
+/* Theme: fortnite-like (bold colors, neon accents, playful font) */
+.theme-fortnite html, .theme-fortnite body{
+  background: radial-gradient(circle at 10% 20%, rgba(106,92,255,0.08), transparent 8%),
+              radial-gradient(circle at 90% 80%, rgba(20,230,255,0.04), transparent 10%),
+              linear-gradient(180deg,#07102a 0%, #041024 100%);
+  color:#fff;
+}
+.theme-fortnite h1{
+  font-family: 'Bungee', 'Poppins', sans-serif;
+  font-size:4rem; margin:0; letter-spacing:3px;
+  background: linear-gradient(90deg,#6a5cff,#14e2ff);
+  -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+  text-shadow: 0 8px 28px rgba(80,50,255,0.18), 0 2px 8px rgba(0,0,0,0.6);
+}
+.theme-fortnite button{
+  background: linear-gradient(180deg,#5a3bff,#0fb9ff); color:#fff; border:none; border-radius:12px; padding:12px 18px; box-shadow: 0 10px 30px rgba(74,49,255,0.18), 0 2px 6px rgba(0,0,0,0.6); transition: transform .12s ease, box-shadow .12s ease;
+}
+.theme-fortnite button:hover{ transform:translateY(-3px); box-shadow:0 18px 40px rgba(74,49,255,0.24); }
+.theme-fortnite .shop-item, .theme-fortnite .offer-item{ background: linear-gradient(180deg,#141437,#0b1630); border:1px solid rgba(120,80,255,0.14); box-shadow: 0 8px 24px rgba(80,50,200,0.08); border-radius:10px }
+.theme-fortnite .loader{ background: linear-gradient(90deg,#110f2a,#0b2140); color:#fff }
+.theme-fortnite .xp-float{ background:#ffd54f; color:#1b1b0b; box-shadow:0 8px 20px rgba(255,160,20,0.18) }
+.theme-fortnite #hud{ background: linear-gradient(180deg, rgba(10,10,20,0.5), rgba(10,10,20,0.18)); border-radius:12px; box-shadow:0 8px 30px rgba(10,10,30,0.6); }
+.theme-fortnite::before{ content:''; position:fixed; inset:0; background: radial-gradient(circle at 10% 20%, rgba(106,92,255,0.08), transparent 8%), radial-gradient(circle at 90% 80%, rgba(20,230,255,0.03), transparent 10%); pointer-events:none; z-index:-1; animation:bgFloat 8s linear infinite; }
+@keyframes bgFloat{ from{ transform:translateY(0) } to{ transform:translateY(-6px) } }
+
+/* Lobby hero & menu styles */
+.lobby-top{ position:absolute; top:12px; left:14px; right:14px; display:flex; gap:12px; align-items:center; justify-content:space-between; z-index:12 }
+.lobby-left{ display:flex; gap:10px; align-items:center }
+.lobby-score, .lobby-level{ background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.08)); padding:8px 12px; border-radius:10px; font-weight:800; color:#fff; box-shadow:0 8px 26px rgba(0,0,0,0.5); font-size:0.95rem }
+.lobby-level strong{ color:#ffd54f; font-size:1.05rem; margin-right:8px }
+.lobby-xp{ margin-left:6px; font-weight:700; color:#fff; opacity:0.95 }
+.lobby-coins{ background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.08)); padding:8px 12px; border-radius:10px; font-weight:900; color:#ffd54f; box-shadow:0 8px 26px rgba(0,0,0,0.5); display:inline-flex; gap:8px; align-items:center }
+.lobby-coins .coin-logo{ width:24px; height:24px; border-radius:50%; background: radial-gradient(circle at 25% 25%, #fff 0%, #ffd54f 22%, #ffb400 68%); box-shadow:0 6px 14px rgba(0,0,0,0.45); display:inline-block; position:relative }
+.lobby-coins .coin-logo::after{ content:'P'; position:absolute; left:50%; top:50%; transform:translate(-50%,-52%); font-weight:900; color:#0b0b0b; font-size:0.82rem }
+
+.lobby-top .lobby-score{ font-weight:800; color:#fff; margin-right:6px }
+.lobby-hero{ text-align:center; margin-bottom:18px }
+.lobby-hero .subtitle{ margin-top:6px; opacity:0.9 }
+
+/* small XP float near pieces */
+.xp-float-small{ position:absolute; pointer-events:none; background:rgba(255,230,120,0.95); color:#111; padding:6px 8px; border-radius:6px; font-weight:800; font-size:0.85rem; transform:translateY(0); opacity:1; transition: transform 700ms ease, opacity 700ms ease; z-index:20 }
+.xp-float-small.hide{ opacity:0; transform:translateY(-28px); }
+
+/* ensure hud coin remains visible top-left */
+#hud{ position:absolute; left:10px; top:10px; color:#fff; background:linear-gradient(180deg, rgba(0,0,0,0.45), rgba(0,0,0,0.25)); padding:10px 12px; border-radius:8px; box-shadow:0 6px 14px rgba(0,0,0,0.5); display:flex; gap:12px; align-items:center }
+#hud div{ font-weight:600 }
+/* hide skin display during gameplay (skins remain cosmetic in menus only) */
+.screen#game-screen .skin-hud{ display:none; }
+.lobby-hero .hero-bars{ height:8px; width:240px; margin:12px auto 0; border-radius:8px; background: linear-gradient(90deg,#6a5cff,#14e2ff); box-shadow:0 6px 24px rgba(80,50,255,0.12) }
+
+.menu.lobby-menu{ position:static; display:flex; gap:10px; align-items:center; justify-content:flex-end; z-index:60 }
+.lobby-right{ display:flex; gap:12px; align-items:center }
+/* make the small top menu buttons compact when positioned at top-right */
+.menu.lobby-menu .menu-btn.icon-btn{ padding:8px 10px; min-width:44px; height:44px; border-radius:12px; font-weight:700 }
+
+/* make coin pill look clickable */
+.lobby-coins{ cursor:pointer }
+.lobby-coins:focus{ outline:2px solid rgba(255,213,79,0.14) }
+
+/* increase forced Play button size */
+#btn-play{ width:140px !important; height:140px !important; }
+
+/* mobile: move the menu back under the title and make it centered for small screens */
+@media (max-width:900px){ .menu.lobby-menu{ position:static; margin-top:6px; justify-content:center; padding-bottom:80px } }
+/* keep Play fixed bottom-left to match reference (bigger and more prominent) */
+.lobby .play-primary{ position:fixed; left:18px; bottom:18px; background:linear-gradient(180deg,#17b2ff,#005fd6); color:#fff; width:100px; height:100px; padding:0; border-radius:14px; font-weight:900; font-size:0.9rem; letter-spacing:0.4px; box-shadow:0 44px 140px rgba(0,96,200,0.54), 0 8px 20px rgba(0,0,0,0.5); z-index:10001; display:inline-flex; gap:6px; align-items:center; justify-content:center; flex-direction:column; text-align:center; outline: 3px solid rgba(255,213,79,0.06); transition: transform .16s ease, box-shadow .16s ease }
+/* subtle attention pulse to make button visible */
+@keyframes playPulse{ 0%{ transform:scale(1) } 50%{ transform:scale(1.02) } 100%{ transform:scale(1) } }
+.lobby .play-primary{ animation: playPulse 2200ms ease-in-out infinite }
+.lobby .play-primary .btn-icon{ width:36px; height:36px }
+.lobby .play-primary .btn-text{ font-size:0.86rem; margin-top:6px }
+.lobby .play-primary:hover{ transform:translateY(-4px) scale(1.02); box-shadow:0 48px 140px rgba(0,96,200,0.52) }
+/* smaller square on very small screens to avoid overlap */
+@media (max-width:420px){ .lobby .play-primary{ width:84px; height:84px } .lobby .play-primary .btn-icon{ width:30px; height:30px } }
+
+
+/* Primary Play button styling (bottom-left) */
+.lobby .play-primary{ position:fixed; left:18px; bottom:18px; background:linear-gradient(180deg,#17b2ff,#005fd6); color:#fff; padding:18px 22px; min-width:160px; height:68px; border-radius:16px; font-weight:900; font-size:1.18rem; box-shadow:0 22px 64px rgba(0,96,200,0.36); z-index:9999; display:inline-flex; gap:16px; align-items:center; justify-content:center }
+.lobby .play-primary .btn-icon{ filter:drop-shadow(0 8px 18px rgba(0,0,0,0.18)); width:30px; height:30px }
+.lobby .play-primary .btn-text{ font-size:1.08rem; margin-left:8px }
+.lobby .play-primary:hover{ transform:translateY(-6px) scale(1.02); transition: transform .18s ease }
+
+/* responsive tweak: slightly larger and fixed on very small screens */
+@media (max-width:420px){
+  .lobby .play-primary{ left:12px; bottom:12px; min-width:140px; height:60px; padding:14px 16px; font-size:1.05rem }
+  .lobby-top{ top:10px }
+}
+
+/* Icon-only small buttons (Fortnite-like) */
+.lobby .icon-btn{ width:50px; height:50px; padding:0; border-radius:10px; display:inline-flex; align-items:center; justify-content:center; background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); }
+.lobby .icon-btn .btn-icon{ width:20px; height:20px }
+.lobby .icon-btn .sr-only{ position:absolute !important; overflow:hidden; clip:rect(1px,1px,1px,1px); height:1px; width:1px; white-space:nowrap; }
+
+/* ensure lobby is positioned relative so bottom-left absolute works */
+#lobby{ position:relative }
+
+/* Force Play button fixed bottom-left and visible (use id to override other rules) */
+#btn-play{
+  position:fixed !important;
+  left:18px !important;
+  bottom:18px !important;
+  width:100px !important;
+  height:100px !important;
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  flex-direction:column !important;
+  z-index:30000 !important;
+  transform:none !important;
+  opacity:1 !important;
+  box-shadow:0 48px 140px rgba(0,96,200,0.56), 0 8px 24px rgba(0,0,0,0.6) !important;
+  border-radius:14px !important;
+}
+#btn-play .btn-icon{ width:36px; height:36px }
+#btn-play .btn-text{ font-size:0.86rem; margin-top:6px }
+@media (max-width:420px){ #btn-play{ width:84px; height:84px } #btn-play .btn-icon{ width:30px; height:30px } }
+
+/* reduce visual emphasis on the original info line area (now unused) */
+.info-line{ display:none }
+
+.menu-btn{ display:inline-flex; gap:10px; align-items:center; padding:12px 18px; border-radius:12px; cursor:pointer; border:1px solid rgba(255,255,255,0.04); background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); color:#fff; font-weight:600; box-shadow: 0 8px 26px rgba(10,6,30,0.6); transition: transform .18s ease, box-shadow .18s ease, opacity .25s ease }
+.menu-btn .btn-icon{ opacity:0.95; filter: drop-shadow(0 6px 16px rgba(20,160,255,0.06)); }
+.menu-btn:hover{ transform:translateY(-4px); box-shadow:0 18px 44px rgba(20,120,255,0.12) }
+
+.info-line{ margin-top:12px; display:flex; gap:18px; justify-content:center; opacity:0.95 }
+
+/* entrance animation */
+.animate-in .menu-btn{ opacity:0; transform:translateY(12px) }
+
+/* small responsive tweaks */
+@media (max-width:700px){
+  .menu.lobby-menu{ flex-direction:column }
+  .info-line{ flex-direction:column; gap:6px }
+}
+
+
+/* Professional UI tweaks */
+body{ background: linear-gradient(180deg,#0b1530 0%, #071020 100%); color:#eef }
+h1{ letter-spacing:2px }
+button{ background:linear-gradient(180deg,#2b3a47,#242f38); color:#fff; box-shadow: 0 4px 10px rgba(0,0,0,0.4) }
+button:hover{ transform: translateY(-2px); }
+#hud{ position:absolute; left:10px; top:10px; color:#fff; background:linear-gradient(180deg, rgba(0,0,0,0.45), rgba(0,0,0,0.25)); padding:10px 12px; border-radius:8px; box-shadow:0 6px 14px rgba(0,0,0,0.5); display:flex; gap:12px; align-items:center }
+#hud div{ font-weight:600 }
+#game-canvas{ border-radius:6px }
+.touch-controls{ position:absolute; right:10px; bottom:10px; display:flex; gap:6px }
+.touch-controls.layout-sides{ right:auto; left:10px; bottom:10px; flex-direction:column }
+.touch-btn{ background:linear-gradient(180deg,#3a4751,#2b3944); border:1px solid rgba(255,255,255,0.03); box-shadow:0 6px 12px rgba(0,0,0,0.5); }
+
+/* Icons & font */
+.material-icons{ font-family: 'Material Icons'; font-weight:normal; font-style:normal; font-size:1.1rem; line-height:1; vertical-align:middle; margin-right:8px; }
+body,button,input,select{ font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; }
+
+/* XP floating animation */
+.xp-float{ position:absolute; right:10px; top:-8px; background: rgba(255,213,79,0.96); color:#1b1b0b; padding:6px 10px; border-radius:6px; font-weight:700; font-size:0.95rem; box-shadow:0 10px 22px rgba(255,180,30,0.12), 0 0 18px rgba(255,200,50,0.08); transform:translateY(0); opacity:1; animation: xp-fade 900ms ease-out forwards; pointer-events:none; }
+@keyframes xp-fade{ to{ transform:translateY(-36px) scale(0.95); opacity:0; } }
+
+/* Canvas shake on defeat */
+#game-canvas.shake{ animation: canvas-shake 420ms ease-in-out; transform-origin:center; }
+@keyframes canvas-shake{
+  0%{ transform: translateX(0) rotate(0); }
+  20%{ transform: translateX(-8px) rotate(-2deg); }
+  40%{ transform: translateX(8px) rotate(2deg); }
+  60%{ transform: translateX(-6px) rotate(-1.2deg); }
+  80%{ transform: translateX(4px) rotate(0.8deg); }
+  100%{ transform: translateX(0) rotate(0); }
+}
+
+/* Game over modal */
+.game-over{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,0.6); z-index:40 }
+.game-over-panel{ background:linear-gradient(180deg,#0f1418,#081018); padding:22px; border-radius:12px; text-align:center; box-shadow:0 12px 40px rgba(0,0,0,0.6); color:#fff; min-width:260px }
+.game-over-panel h2{ font-size:2.4rem; margin:0 0 8px; color:#ff5e57; letter-spacing:2px }
+.game-over-panel p{ margin:6px 0 10px; font-weight:600 }
+.game-over-panel .menu{ display:flex; gap:10px; justify-content:center; margin-top:8px }
+.game-over-panel button{ padding:10px 14px; min-width:90px }
+
+.btn-link{ background:transparent; border:none; color:#ffd54f; text-decoration:underline; cursor:pointer; padding:4px 6px; border-radius:4px }
+
+/* Keybindings table */
+.keybinds{ width:100%; max-width:520px; margin:8px auto 0; border-collapse:collapse }
+
+/* Locker styles */
+.locker-grid{ width:100%; max-width:980px; display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-top:12px }
+.shop-item .preview{ height:48px; border-radius:8px; margin-bottom:10px; box-shadow: inset 0 -6px 18px rgba(0,0,0,0.12); }
+.skin-preview{ display:inline-block; width:22px; height:18px; vertical-align:middle; margin-left:8px; border-radius:4px; border:1px solid rgba(255,255,255,0.06); box-shadow:0 6px 14px rgba(0,0,0,0.45); }
+.skin-hud{ display:inline-flex; align-items:center; gap:8px; }
+.locker-item .preview{ height:56px }
+.locker-item{ background:linear-gradient(180deg,#0e1320,#07101a); padding:12px; border-radius:10px; text-align:center; color:#fff; box-shadow:0 8px 24px rgba(0,0,0,0.5); }
+.locker-item .preview{ height:64px; border-radius:8px; margin-bottom:10px; box-shadow: inset 0 -6px 18px rgba(0,0,0,0.2); }
+.locker-item h4{ margin:6px 0; font-size:1rem }
+.locker-item p{ margin:4px 0; opacity:0.9 }
+.locker-item button{ margin-top:8px; padding:8px 10px }
+.locker-item.active{ outline: 2px solid rgba(255,200,30,0.12); box-shadow:0 12px 36px rgba(255,180,20,0.04), inset 0 -6px 24px rgba(255,180,20,0.02); }
+.locker-empty{ text-align:center; opacity:0.85; padding:18px; }
+
+.keybinds .key-row{ display:flex; gap:12px; align-items:center; justify-content:space-between; padding:8px 12px; background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00)); border-radius:8px; margin-bottom:8px }
+.keybinds .key-row .act{ flex:1; font-weight:600 }
+.keybinds .key-row .key-val{ min-width:70px; text-align:center; font-weight:700; background:rgba(0,0,0,0.18); padding:6px 8px; border-radius:6px }
+.keybinds .key-row .key-btn{ padding:8px 10px; border-radius:8px; min-width:120px }
+.keybinds .key-row .key-btn.listening{ background:#ffeb3b; color:#000; box-shadow:0 6px 18px rgba(255,235,59,0.12); }
+
+
+.daily{ margin-top:16px; background:linear-gradient(180deg,#0b1216,#061018); padding:10px; border-radius:8px; width:100%; max-width:420px }
+.daily .countdown{ margin-top:8px; font-weight:700; color:#ffd54f }
+.small{ font-size:0.9rem; opacity:0.8 }
+
+
+
